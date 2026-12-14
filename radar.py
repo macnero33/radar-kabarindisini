@@ -261,8 +261,22 @@ def main():
                 print(f"  ✓ {src['name']}: {len(got)}")
                 items.extend(got)
 
+    filt = cfg.get("filters", {})
+    def terms_re(terms):
+        # cocokkan kata utuh: "deal" kena "deal"/"deals", tapi tidak kena "ideal"
+        parts = [(r"(?<!\w)" if t[0].isalnum() else "") + re.escape(t.lower()) + (r"(?!\w)" if t[-1].isalnum() else "")
+                 for t in (x.strip() for x in terms) if t]
+        return re.compile("|".join(parts) or r"(?!x)x")
+    hide_re = terms_re(filt.get("hide", []))
+    boost_re = terms_re(filt.get("boost", []))
+    hidden = 0
+
     seen, kept = set(), []
     for it in items:
+        if hide_re.search(it["title"].lower()):
+            hidden += 1
+            continue
+        it["boost"] = bool(boost_re.search((it["title"] + " " + it["summary"]).lower()))
         key = it["link"].split("?")[0].rstrip("/")
         if key in seen:
             continue
@@ -273,6 +287,16 @@ def main():
     kept.sort(key=lambda i: i["date"] or datetime(1970, 1, 1, tzinfo=timezone.utc), reverse=True)
 
     trend = trending(kept, now)
+
+    import extras
+    print("Fitur tambahan…")
+    history = extras.history_today()
+    brief = extras.ai_brief(kept, trend, now)
+    out_dir = Path(args.out).resolve().parent
+    if brief:
+        (out_dir / "brief.json").write_text(json.dumps(brief, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "history.json").write_text(json.dumps(history, ensure_ascii=False), encoding="utf-8")
+
     data = {
         "generated": now.isoformat(),
         "days": args.days,
@@ -281,11 +305,14 @@ def main():
         "trending": trend,
         "ok": ok,
         "failed": failed,
+        "hidden": hidden,
+        "history": history,
+        "brief": brief,
     }
     tpl = (HERE / "template.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     Path(args.out).write_text(tpl.replace("__RADAR_DATA__", payload), encoding="utf-8")
-    print(f"\nSelesai: {len(kept)} berita, {len(trend)} topik rame, {len(failed)} sumber gagal.")
+    print(f"\nSelesai: {len(kept)} berita ({hidden} disembunyikan filter), {len(trend)} topik rame, {len(failed)} sumber gagal.")
     print(f"Buka: {args.out}")
 
 

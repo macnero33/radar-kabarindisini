@@ -123,6 +123,42 @@ footer details{margin-top:6px}
 .settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
 .settings input{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;flex:1 1 200px}
 @media (max-width:520px){.dbody{padding:14px 16px 40px}.dfoot{padding:10px 16px}}
+
+/* ---------- Brief AI ---------- */
+.brief{margin:18px 0 6px;padding:16px;border:2px solid var(--ink);background:var(--accent);color:var(--accent-ink);border-radius:4px}
+.brief h2{margin:0 0 4px;font:400 20px "Archivo Black",sans-serif;text-transform:uppercase}
+.brief .lead{margin:0 0 12px;font-size:14.5px;max-width:860px}
+.brief .meta2{font:500 11px "IBM Plex Mono",ui-monospace,monospace;opacity:.75}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.bcard{background:var(--panel);color:var(--ink);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--ink)}
+.bcard .no{font:400 22px "Archivo Black",sans-serif;line-height:1}
+.bcard .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bcard .jen{font:500 11px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;color:var(--hot)}
+.bcard h3{margin:0;font:600 16px/1.3 "IBM Plex Sans",system-ui,sans-serif}
+.bcard p{margin:0;font-size:13.5px}
+.bcard .ang{color:var(--muted);font-style:italic}
+.bcard .srcs{font:12px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+.bcard .srcs a{color:inherit}
+.bcard .act{display:flex;gap:6px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.bcard .act button,.hcard .act button{font:600 12.5px "IBM Plex Sans",system-ui,sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;padding:5px 10px;cursor:pointer}
+.bcard .act a,.hcard .act a{font:500 12.5px "IBM Plex Sans",system-ui,sans-serif;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 10px;text-decoration:none}
+.brief-empty{background:var(--panel);color:var(--ink);border:1px dashed var(--ink);border-radius:6px;padding:12px 14px;font-size:14px}
+/* ---------- Sejarah ---------- */
+.hist{margin:14px 0 6px;padding:14px;border:1px solid var(--line);background:var(--panel);border-radius:4px}
+.hist summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary h2{margin:0;font:400 18px "Archivo Black",sans-serif;text-transform:uppercase}
+.hist summary span{font:12px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+.hist[open] summary{margin-bottom:10px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.hcard{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.hcard .yr{font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-transform:uppercase;display:flex;gap:6px;flex-wrap:wrap}
+.hcard .yr b{color:var(--hot);font-weight:500}
+.hcard .yr .rnd{background:var(--accent);color:var(--accent-ink);padding:0 5px;border-radius:3px}
+.hcard h3{margin:0;font:600 15px/1.3 "IBM Plex Sans",system-ui,sans-serif}
+.hcard p{margin:0;font-size:13px;color:var(--muted)}
+.hcard .act{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.card .src .hot{color:var(--ink);background:var(--accent);padding:0 4px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -153,11 +189,21 @@ footer details{margin-top:6px}
 </div>
 
 <main class="wrap">
+  <section class="brief" id="briefBox" hidden>
+    <h2>☀️ Brief pagi</h2>
+    <p class="lead" id="briefLead"></p>
+    <div class="bgrid" id="brief"></div>
+  </section>
+
   <section class="trend" id="trendBox">
     <h2>Lagi rame</h2>
     <p>Nama atau topik yang muncul di beberapa sumber berbeda dalam 3 hari terakhir. Makin banyak sumber, makin layak diangkat. Klik untuk menyaring.</p>
     <div class="row" id="trend"></div>
   </section>
+  <details class="hist" id="histBox" open hidden>
+    <summary><h2>📅 Hari ini dalam sejarah</h2><span id="histDate"></span></summary>
+    <div class="hgrid" id="hist"></div>
+  </details>
   <div class="status" id="status"></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -282,10 +328,11 @@ function catCounts(){
 }
 function renderCats(){
   const c = catCounts();
-  const list = ["Semua", ...DATA.categories.filter(k => c[k]), "⭐ Disimpan"];
+  const nBoost = DATA.items.filter(i => i.boost).length;
+  const list = ["Semua", ...(nBoost ? ["🔥 Prioritas"] : []), ...DATA.categories.filter(k => c[k]), "⭐ Disimpan"];
   if (!list.includes(state.cat)) state.cat = "Semua";
   $("#cats").innerHTML = list.map(k => {
-    const n = k === "Semua" ? DATA.items.length : k === "⭐ Disimpan" ? Object.keys(saved).length : c[k];
+    const n = k === "Semua" ? DATA.items.length : k === "⭐ Disimpan" ? Object.keys(saved).length : k === "🔥 Prioritas" ? nBoost : c[k];
     return `<button class="chip" data-cat="${esc(k)}" aria-pressed="${k===state.cat}">${esc(k)}<span class="n">${n}</span></button>`;
   }).join("");
 }
@@ -320,7 +367,7 @@ $("#trend").onclick = e => {
 
 function currentList(){
   let list = state.cat === "⭐ Disimpan" ? Object.values(saved)
-           : DATA.items.filter(i => state.cat === "Semua" || i.category === state.cat);
+           : DATA.items.filter(i => state.cat === "Semua" || (state.cat === "🔥 Prioritas" ? i.boost : i.category === state.cat));
   if (state.src) list = list.filter(i => i.source === state.src);
   if (state.range) list = list.filter(i => i.date && (Date.now() - new Date(i.date)) < state.range * 3600e3);
   if (state.q){
@@ -343,20 +390,22 @@ function render(){
     return `<article class="card">
       ${img}
       <div class="body">
-        <div class="src"><span>${esc(i.source)}</span><span class="cat">${esc(i.category)}</span><span>${ago(i.date)}</span></div>
+        <div class="src"><span>${esc(i.source)}</span>${i.boost ? '<span class="hot" title="Cocok dengan kata prioritas di sources.json">🔥 prioritas</span>' : ""}<span class="cat">${esc(i.category)}</span><span>${ago(i.date)}</span></div>
         <h3><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>
         ${i.summary ? `<p>${esc(i.summary)}</p>` : ""}
         <div class="act">
           <button data-save="${esc(i.link)}" class="${on?"on":""}">${on?"★ Disimpan":"☆ Simpan"}</button>
           <button data-ig="${esc(i.link)}" class="ig${drafts[i.link]?" has":""}">${drafts[i.link]?"✍️ Lanjut draft":"✍️ Draft IG"}</button>
-          <button data-copy="${esc(i.link)}">Salin brief</button>
+          <button data-copy="${esc(i.link)}">Salin info</button>
         </div>
       </div>
     </article>`;
   }).join("");
 }
 
-function findItem(link){ return saved[link] || DATA.items.find(i => i.link === link); }
+const HIST = (DATA.history && DATA.history.items) || [];
+function findItem(link){ return saved[link] || DATA.items.find(i => i.link === link) || HIST.find(i => i.link === link) || BRIEF_ITEMS[link]; }
+const BRIEF_ITEMS = {};
 $("#grid").onclick = async e => {
   const s = e.target.closest("[data-save]");
   if (s){
@@ -371,7 +420,7 @@ $("#grid").onclick = async e => {
   if (c){
     const i = findItem(c.dataset.copy);
     const brief = `${i.title}\nSumber: ${i.source} (${i.category})\n${i.link}\n\nRingkasan: ${i.summary || "-"}\n\nAngle KabarIndiSini: `;
-    copy(brief, "Brief disalin");
+    copy(brief, "Info berita disalin");
   }
 };
 
@@ -379,6 +428,46 @@ $("#grid").onclick = async e => {
 $("#foot").innerHTML = `Sumber aktif: ${DATA.ok.map(o => esc(o.name)).join(", ")}.` +
   (DATA.failed.length ? `<details><summary>${DATA.failed.length} sumber gagal diambil kali ini</summary>${DATA.failed.map(f => `<div>✗ ${esc(f.name)}: ${esc(f.error)}</div>`).join("")}</details>` : "") +
   `<div style="margin-top:6px">Tambah/hapus sumber di sources.json, lalu jalankan ulang: python3 radar.py</div>`;
+
+function renderBrief(){
+  const b = DATA.brief;
+  $("#briefBox").hidden = false;
+  if (!b || !b.topik || !b.topik.length){
+    $("#briefLead").textContent = "";
+    $("#brief").innerHTML = `<div class="brief-empty"><b>Brief AI belum aktif.</b> Setiap pagi AI bisa memilihkan 5 topik terbaik hari ini, lengkap dengan angle, teks slide, caption, dan hashtag. Aktifkan dengan menambahkan API key Anthropic sebagai secret <code>ANTHROPIC_API_KEY</code> di repo GitHub (lihat README).</div>`;
+    return;
+  }
+  const tgl = new Date(b.generated);
+  $("#briefLead").innerHTML = esc(b.ringkasan) + ` <span class="meta2">· dibuat AI ${tgl.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}. Cek fakta sebelum posting.</span>`;
+  $("#brief").innerHTML = b.topik.map((t, k) => {
+    const main = t.sumber[0] || {};
+    BRIEF_ITEMS[t.link] = DATA.items.find(i => i.link === t.link) ||
+      { title: main.title || t.judul, link: t.link, source: main.source || "", category: "Brief AI", summary: t.alasan, date: null, image: "" };
+    return `<article class="bcard">
+      <div class="top"><span class="no">${k+1}</span><span class="jen">${esc((JENIS[t.jenis]||JENIS.berita).label)}</span></div>
+      <h3>${esc(t.judul)}</h3>
+      <p>${esc(t.alasan)}</p>
+      <p class="ang">${esc(t.angle)}</p>
+      <div class="srcs">${t.sumber.map(s => `<a href="${esc(s.link)}" target="_blank" rel="noopener" title="${esc(s.title)}">${esc(s.source)}</a>`).join(" · ")}</div>
+      <div class="act"><button type="button" data-brief="${k}">✍️ Buka draft AI</button><a href="${esc(t.link)}" target="_blank" rel="noopener">Baca ↗</a></div>
+    </article>`;
+  }).join("");
+}
+$("#brief").onclick = e => { const b = e.target.closest("[data-brief]"); if (b) openBriefDraft(+b.dataset.brief); };
+
+function renderHist(){
+  if (!HIST.length){ $("#histBox").hidden = true; return; }
+  $("#histBox").hidden = false;
+  $("#histDate").textContent = DATA.history.label + " · bahan konten throwback";
+  const KIND = { album: "💿 Album", lahir: "🎂 Lahir", wafat: "🕯️ Wafat", peristiwa: "📌 Peristiwa" };
+  $("#hist").innerHTML = HIST.map(h => `<article class="hcard">
+      <div class="yr"><span>${KIND[h.kind]||""}</span><b>${h.year}</b><span class="${h.round?"rnd":""}">${h.kind==="lahir" ? "ultah ke-"+h.age : h.age+" tahun lalu"}</span></div>
+      <h3>${esc(h.title)}</h3>
+      <p>${esc(h.summary)}</p>
+      <div class="act"><button type="button" data-ig="${esc(h.link)}">✍️ Draft IG</button><a href="${esc(h.link)}" target="_blank" rel="noopener">Info ↗</a></div>
+    </article>`).join("");
+}
+$("#hist").onclick = e => { const g = e.target.closest("[data-ig]"); if (g) openDraft(g.dataset.ig); };
 
 renderCats(); renderTrend(); render();
 
@@ -390,6 +479,7 @@ const JENIS = {
   drop:    { label: "👟 Drop / Kolab", tags: ["#drop", "#collab"] },
   duka:    { label: "🕯️ Kabar duka", tags: ["#rip", "#inmemoriam"] },
   explain: { label: "💡 Explainer / Fakta", tags: ["#faktamusik", "#explainer"] },
+  throwback: { label: "📅 Throwback", tags: ["#throwback", "#onthisday", "#hariinidalamsejarah"] },
 };
 const SAPA = { kalian: { you: "kalian", yourQ: "kalian" }, lo: { you: "lo", yourQ: "lo" }, kamu: { you: "kamu", yourQ: "kamu" } };
 const CAT_TAGS = {
@@ -403,6 +493,7 @@ const CAT_TAGS = {
 };
 
 function guessJenis(i){
+  if (i.category === "Throwback") return "throwback";
   const t = (i.title + " " + i.summary).toLowerCase();
   if (/\b(dies|died|dead at|passed away|r\.?i\.?p\b|obituary|in memoriam|has died|meninggal|tutup usia|berpulang)/.test(t)) return "duka";
   if (/\b(tour|festival|lineup|line-up|concert|gig|live show|play .* show|residency|dates|konser|manggung)\b/.test(t)) return "event";
@@ -423,6 +514,7 @@ function commonWords(){
   return COMMON;
 }
 function guessSubject(i){
+  if (i.category === "Throwback") return i.kind === "album" ? (i.artist || i.name) : i.name;
   const tl = i.title.toLowerCase();
   const hits = DATA.trending.map(t => t.term).filter(t => t.includes(" ") && tl.includes(t.toLowerCase())).sort((a,b) => b.length - a.length);
   if (hits.length) return hits[0];
@@ -481,6 +573,17 @@ function hookList(j, S, y){
       `Hari ini scene kehilangan salah satu namanya: ${S}.`,
       `${S} telah berpulang. Mari kita kenang jejaknya.`,
     ],
+    throwback: (curItem && curItem.kind === "wafat") ? [
+      `Hari ini, ${curItem.age} tahun lalu, kita kehilangan ${S}. 🕯️`,
+      `Mengenang ${S}: jejaknya masih terasa sampai sekarang.`,
+      `${curItem.age} tahun tanpa ${S}. Ini warisan yang ditinggalkan.`,
+    ] : [
+      `Tepat hari ini, beberapa tahun lalu, ${S} bikin sejarah. 📅`,
+      `Throwback: momen ${S} yang masih kerasa sampai sekarang.`,
+      `Siapa yang masih ingat ini? ${S}, edisi hari ini dalam sejarah.`,
+      `Nggak kerasa, udah selama ini sejak momen ${S} ini terjadi.`,
+      `Hari ini kita rayain ${S}. Ini alasannya penting buat scene.`,
+    ],
     explain: [
       `Pernah denger soal ${S} tapi masih bingung? Kita jelasin singkat.`,
       `Jarang yang tahu cerita di balik ${S}.`,
@@ -529,6 +632,13 @@ function slideTpl(j, S, y, i){
       ["Warisannya", "karya untuk dikenang", `Karya yang wajib didengar untuk mengenangnya: [2–3 judul].`],
       ["Penutup", "ajak mengenang, bukan memancing debat", `Apa karya ${S} yang paling berkesan buat ${y}? 🕯️`],
     ],
+    throwback: [
+      ["Cover", "angka tahun + nama", i.kind === "wafat" ? `MENGENANG ${(i.name || S).toUpperCase()}` : `${i.age ? i.age + " TAHUN " : ""}${(i.name || S).toUpperCase()}`],
+      ["Momennya", "apa yang terjadi hari ini dulu", i.summary || `[Apa yang terjadi pada tanggal ini dulu?]`],
+      ["Kenapa penting", "pengaruh ke scene/genre", `Kenapa ini penting? [Pengaruhnya ke scene/genre/generasi berikutnya.]`],
+      ["Fakta menarik", "cerita di balik layar", `[1–2 fakta menarik atau cerita di balik layar. Cek di artikel Wikipedia.]`],
+      ["Penutup", "ajak bernostalgia", `Kapan pertama kali ${y} kenal ${S}? Cerita di komentar 👇`],
+    ],
     explain: [
       ["Cover", "pertanyaan atau janji", `APA ITU ${S.toUpperCase()}? [ATAU: KENAPA ${S.toUpperCase()} PENTING?]`],
       ["Asal-usul", "dari mana asalnya", `[Asal-usul singkat: tahun, tempat, siapa pelopornya.]`],
@@ -548,6 +658,7 @@ function ctaFor(j, S, y){
     drop: `Cop or drop? Jawab di komentar 👇`,
     duka: `Bagikan karya ${S} yang paling berkesan buat ${y}. 🕯️`,
     explain: `Save biar nggak lupa, share ke teman yang perlu tahu 📌`,
+    throwback: `Kapan pertama kali ${y} kenal ${S}? Cerita di komentar 👇`,
   }[j];
 }
 
@@ -587,6 +698,20 @@ function newDraft(i){
   d.caption = buildCaption(d, i);
   d.tags = defaultTags(d, i);
   return d;
+}
+
+function openBriefDraft(k){
+  const t = DATA.brief.topik[k];
+  const link = t.link;
+  if (drafts[link] && !drafts[link].fromAI && !confirm("Berita ini sudah punya draft buatanmu. Ganti dengan draft AI?")) { openDraft(link); return; }
+  const lines = t.caption.split("\n");
+  drafts[link] = {
+    jenis: JENIS[t.jenis] ? t.jenis : "berita", sapa, subject: t.subjek, hook: lines[0], fromAI: true,
+    aiHooks: t.hooks, extraSources: t.sumber.slice(1).map(s => s.source),
+    slides: t.slides, caption: t.caption, tags: t.hashtags,
+  };
+  store.set("radar-drafts", drafts);
+  openDraft(link);
 }
 
 let curItem = null;
@@ -635,7 +760,7 @@ function renderDraft(){
   $("#dSapa").innerHTML = Object.keys(SAPA).map(k => `<button type="button" data-s="${k}" aria-pressed="${k===D.sapa}">${k}</button>`).join("");
   $("#dSubject").value = D.subject;
 
-  const hooks = hookList(D.jenis, D.subject, y);
+  const hooks = [...new Set([...(D.aiHooks || []), ...hookList(D.jenis, D.subject, y)])];
   $("#dHooks").innerHTML = hooks.map(h => `<button type="button" data-h="${esc(h)}" aria-pressed="${D.caption.startsWith(h)}">${esc(h)}</button>`).join("");
 
   const tpl = slideTpl(D.jenis, D.subject, y, i);
@@ -701,6 +826,8 @@ async function copy(text, msg){
 const fullCaption = () => D.caption.trim() + "\n\n" + D.tags.join(" ");
 $("#dCopyCap").onclick = () => copy(fullCaption(), "Caption + hashtag disalin");
 $("#dCopySlides").onclick = () => copy(D.slides.map((s, k) => `SLIDE ${k+1}\n${s.trim()}`).join("\n\n"), "Teks slide disalin, siap tempel ke Canva/Figma");
+
+renderBrief(); renderHist();
 
 $("#dAI").onclick = () => {
   const i = curItem, y = SAPA[D.sapa].you, rel = related(i, D.subject);

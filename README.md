@@ -47,3 +47,22 @@ Tombol di bawah panel:
 - **Salin caption**: caption plus hashtag.
 
 Draft tersimpan otomatis di browser. Tombolnya berubah jadi "✍️ Lanjut draft" untuk berita yang sudah pernah kamu tulis.
+
+## ☀️ Brief pagi (AI)
+Setiap hari, update pertama (jam 07.00 WIB) meminta Claude (model `claude-opus-5-5`) memilih **5 topik terbaik hari ini**. Untuk tiap topik ada alasan kenapa layak diangkat, angle KabarIndiSini, 3 hook, teks 5 slide, caption, dan hashtag. Klik **✍️ Buka draft AI** untuk langsung membukanya di panel Draft IG.
+Brief dibuat sekali sehari lalu dipakai ulang di update berikutnya, supaya biaya tetap kecil (perkiraan ±US$0,20 per hari).
+
+**Cara mengaktifkan:**
+1. Buat API key di https://console.anthropic.com (menu **API Keys**). Akun Console terpisah dari langganan claude.ai, dan perlu saldo/billing.
+2. Di repo GitHub: **Settings → Secrets and variables → Actions → New repository secret**. Isi Name `ANTHROPIC_API_KEY` dan tempel key-nya di Secret.
+3. Buka **Actions → Update Radar → Run workflow** untuk langsung membuat brief pertama.
+
+Mau membuat ulang brief di hari yang sama? Saat **Run workflow**, centang **"Buat ulang brief AI hari ini"**.
+
+## 📅 Hari ini dalam sejarah
+Album terkenal yang dirilis pada tanggal hari ini (dari Wikidata), plus musisi/seniman yang lahir atau wafat hari ini (dari Wikipedia). Setiap entri punya tombol **✍️ Draft IG** dengan template Throwback.
+
+## 🔥 Filter & prioritas
+Di `sources.json` bagian `filters`:
+- `hide`: berita yang judulnya mengandung kata ini disembunyikan (diskon, deals, gosip pribadi, dll.).
+- `boost`: berita yang mengandung kata ini diberi tanda 🔥 dan muncul di kategori **🔥 Prioritas** (misalnya Indonesia, Jakarta, punk, zine).

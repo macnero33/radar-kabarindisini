@@ -5,6 +5,11 @@ on:
     # 07.00, 12.00, 17.00, 21.00 WIB (UTC+7)
     - cron: "0 0,5,10,14 * * *"
   workflow_dispatch:      # tombol "Run workflow" untuk update manual
+    inputs:
+      brief_ulang:
+        description: "Buat ulang brief AI hari ini (biaya API tambahan)"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -25,7 +30,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Pasang SDK Anthropic (untuk brief AI)
+        run: pip install --quiet anthropic
       - name: Ambil berita & buat halaman
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RADAR_PREV_BASE: https://macnero33.github.io/radar-kabarindisini/
+          RADAR_FORCE_BRIEF: ${{ inputs.brief_ulang && '1' || '' }}
         run: |
           mkdir -p site
           python radar.py --out site/index.html
