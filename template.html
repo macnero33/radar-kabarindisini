@@ -448,7 +448,7 @@ function renderBrief(){
       <h3>${esc(t.judul)}</h3>
       <p>${esc(t.alasan)}</p>
       <p class="ang">${esc(t.angle)}</p>
-      <div class="srcs">${t.sumber.map(s => `<a href="${esc(s.link)}" target="_blank" rel="noopener" title="${esc(s.title)}">${esc(s.source)}</a>`).join(" · ")}</div>
+      <div class="srcs">${t.sumber.filter((s, n, a) => a.findIndex(x => x.source === s.source) === n).map(s => `<a href="${esc(s.link)}" target="_blank" rel="noopener" title="${esc(s.title)}">${esc(s.source)}</a>`).join(" · ")}</div>
       <div class="act"><button type="button" data-brief="${k}">✍️ Buka draft AI</button><a href="${esc(t.link)}" target="_blank" rel="noopener">Baca ↗</a></div>
     </article>`;
   }).join("");
@@ -707,7 +707,7 @@ function openBriefDraft(k){
   const lines = t.caption.split("\n");
   drafts[link] = {
     jenis: JENIS[t.jenis] ? t.jenis : "berita", sapa, subject: t.subjek, hook: lines[0], fromAI: true,
-    aiHooks: t.hooks, extraSources: t.sumber.slice(1).map(s => s.source),
+    aiHooks: t.hooks, extraSources: [...new Set(t.sumber.slice(1).map(s => s.source))].filter(s => s !== (t.sumber[0] || {}).source),
     slides: t.slides, caption: t.caption, tags: t.hashtags,
   };
   store.set("radar-drafts", drafts);

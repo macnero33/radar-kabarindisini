@@ -286,7 +286,8 @@ def ai_brief(items, trending, now_utc):
         if not (0 <= t["id_utama"] < len(pool)):
             continue
         main = pool[t["id_utama"]]
-        support = [pool[k] for k in t["id_pendukung"] if 0 <= k < len(pool) and k != t["id_utama"]]
+        ids = list(dict.fromkeys(k for k in t["id_pendukung"] if 0 <= k < len(pool) and k != t["id_utama"]))
+        support = [pool[k] for k in ids]
         t["link"] = main["link"]
         t["sumber"] = [{"source": x["source"], "title": x["title"], "link": x["link"]} for x in [main] + support]
         t["slides"] = (t["slides"] + [""] * 5)[:5]
