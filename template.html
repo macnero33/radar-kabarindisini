@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar KabarIndiSini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f1ea; --panel:#fffdf7; --ink:#141412; --muted:#6b6960; --line:#dcd8cc;
+  --accent:#1f3dff; --accent-ink:#fff; --hot:#e0401b; --chip:#e8e5da;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e0e0c; --panel:#171715; --ink:#efede6; --muted:#9a978c; --line:#2b2a26;
+    --accent:#d4ff3a; --accent-ink:#111; --hot:#ff6a3d; --chip:#23221f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e0e0c; --panel:#171715; --ink:#efede6; --muted:#9a978c; --line:#2b2a26;
+  --accent:#d4ff3a; --accent-ink:#111; --hot:#ff6a3d; --chip:#23221f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{border-bottom:2px solid var(--ink);padding:22px 0 14px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font:400 clamp(30px,6vw,56px)/.9 "Archivo Black",sans-serif;margin:0;letter-spacing:-.02em;text-transform:uppercase}
+h1 span{color:var(--accent);background:var(--ink);padding:0 .12em;margin-left:.08em}
+:root[data-theme="dark"] h1 span,:root:not([data-theme="light"]) h1 span{}
+.meta{font:12px/1.4 "IBM Plex Mono",monospace;color:var(--muted);text-align:right}
+.meta button{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;margin-top:6px}
+
+.controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.chip{font:500 13px "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{opacity:.55;margin-left:4px;font-family:"IBM Plex Mono",monospace;font-size:11px}
+input[type=search],select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=search]{flex:1 1 220px}
+select{flex:0 1 auto}
+
+.trend{margin:18px 0 6px;padding:14px;border:2px solid var(--ink);background:var(--panel);border-radius:4px}
+.trend h2{margin:0 0 4px;font:400 18px "Archivo Black",sans-serif;text-transform:uppercase}
+.trend p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.tchip{font:500 13px "IBM Plex Sans",system-ui,sans-serif;background:transparent;border:1px solid var(--ink);color:var(--ink);border-radius:3px;padding:4px 9px;cursor:pointer}
+.tchip b{font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--hot);margin-left:5px}
+.tchip:hover,.tchip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tchip[aria-pressed="true"] b,.tchip:hover b{color:inherit}
+
+.status{font:12px "IBM Plex Mono",monospace;color:var(--muted);margin:14px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.card .img{aspect-ratio:16/9;background:var(--chip) center/cover no-repeat;display:block}
+.card .body{padding:12px 14px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .src{font:500 11px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.card .src .cat{color:var(--hot)}
+.card h3{margin:0;font:600 16px/1.3 "IBM Plex Sans",sans-serif}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.card p{margin:0;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .act{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+.card .act button{font:500 12px "IBM Plex Sans",system-ui,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer}
+.card .act button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:6px}
+footer{border-top:1px solid var(--line);padding:16px 0 40px;font:12px/1.6 "IBM Plex Mono",monospace;color:var(--muted)}
+footer details{margin-top:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:520px){.meta{text-align:left}.grid{grid-template-columns:1fr}}
+
+/* ---------- Panel Draft IG ---------- */
+.card .act button.ig{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card .act button.ig.has{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);z-index:21;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;border-left:2px solid var(--ink)}
+.drawer.open{transform:none}
+.dhead{padding:14px 18px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dhead h2{margin:0;font:400 20px "Archivo Black",sans-serif;text-transform:uppercase}
+.dhead button{font:500 13px "IBM Plex Sans",system-ui,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+.dbody{overflow-y:auto;padding:16px 18px 40px;display:flex;flex-direction:column;gap:18px}
+.dsec h3{margin:0 0 8px;font:500 11px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.dsec h3 .step{color:var(--hot)}
+.bahan{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.bahan .t{font:600 16px/1.35 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 6px}
+.bahan .s{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.bahan a{font:12px "IBM Plex Mono",ui-monospace,monospace;color:var(--hot)}
+.related{margin:10px 0 0;padding:0;list-style:none;font-size:13px;border-top:1px dashed var(--line);padding-top:8px}
+.related li{margin:3px 0}
+.related b{font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);margin-right:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 13px "IBM Plex Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hooks{display:flex;flex-direction:column;gap:6px}
+.hooks button{text-align:left;font:15px/1.4 "IBM Plex Sans",system-ui,sans-serif;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 11px;cursor:pointer}
+.hooks button:hover{border-color:var(--ink)}
+.hooks button[aria-pressed="true"]{border:2px solid var(--accent);padding:7px 10px}
+.slides{display:grid;gap:10px}
+.slide{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.slide label{display:flex;justify-content:space-between;font:500 11px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;color:var(--muted);margin-bottom:5px;gap:8px}
+.slide label .tip{text-transform:none;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12px}
+.cnt{font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+.cnt.warn{color:var(--hot)}
+.drawer textarea{width:100%;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px 10px;resize:vertical}
+.drawer textarea:focus,.drawer input:focus{outline:2px solid var(--accent);outline-offset:0}
+#dCaption{min-height:260px}
+.preview{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px;margin-top:8px}
+.preview .lbl{font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:4px}
+.preview .more{color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags button{font:13px "IBM Plex Mono",ui-monospace,monospace;background:none;border:1px dashed var(--line);color:var(--ink);border-radius:4px;padding:3px 8px;cursor:pointer}
+.tags button.on{border-style:solid;border-color:var(--ink);background:var(--chip)}
+.check label{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0}
+.dfoot{border-top:2px solid var(--ink);padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px;background:var(--bg)}
+.dfoot button{font:600 13px "IBM Plex Sans",system-ui,sans-serif;border:1px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:6px;padding:8px 12px;cursor:pointer}
+.dfoot button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.settings input{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;flex:1 1 200px}
+@media (max-width:520px){.dbody{padding:14px 16px 40px}.dfoot{padding:10px 16px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <h1>Radar<span>KIS</span></h1>
+    <div class="meta">
+      <div id="updated"></div>
+      <div id="counts"></div>
+      <button id="themeBtn" type="button">Ganti tema</button>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="row" id="cats" role="group" aria-label="Kategori"></div>
+    <div class="row">
+      <input type="search" id="q" placeholder="Cari judul, band, brand, nama…" aria-label="Cari">
+      <select id="range" aria-label="Rentang waktu">
+        <option value="24">24 jam</option>
+        <option value="72">3 hari</option>
+        <option value="0" selected>Semua</option>
+      </select>
+      <select id="src" aria-label="Sumber"><option value="">Semua sumber</option></select>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="trend" id="trendBox">
+    <h2>Lagi rame</h2>
+    <p>Nama atau topik yang muncul di beberapa sumber berbeda dalam 3 hari terakhir. Makin banyak sumber, makin layak diangkat. Klik untuk menyaring.</p>
+    <div class="row" id="trend"></div>
+  </section>
+  <div class="status" id="status"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="wrap" id="foot"></footer>
+<div class="overlay" id="dOverlay"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="dhead">
+    <h2 id="dTitle">Draft IG</h2>
+    <div style="display:flex;gap:6px">
+      <button type="button" id="dReset" title="Kembalikan ke template awal">Reset</button>
+      <button type="button" id="dClose">Tutup ✕</button>
+    </div>
+  </div>
+  <div class="dbody">
+    <section class="dsec">
+      <h3><span><span class="step">01</span> Bahan berita</span></h3>
+      <div class="bahan" id="dBahan"></div>
+    </section>
+
+    <section class="dsec">
+      <h3><span><span class="step">02</span> Jenis konten</span><span>menentukan template</span></h3>
+      <div class="seg" id="dJenis"></div>
+      <div class="settings" style="margin-top:10px">
+        <span>Sebut pembaca:</span>
+        <div class="seg" id="dSapa"></div>
+      </div>
+      <div class="settings" style="margin-top:8px">
+        <span>Subjek utama:</span>
+        <input id="dSubject" aria-label="Subjek utama" placeholder="Nama band / artis / brand">
+      </div>
+      <p class="hint">Subjek otomatis diambil dari judul. Ganti kalau kurang pas, nanti hook dan hashtag ikut menyesuaikan.</p>
+    </section>
+
+    <section class="dsec">
+      <h3><span><span class="step">03</span> Pilih hook</span><span>kalimat pertama caption</span></h3>
+      <div class="hooks" id="dHooks"></div>
+    </section>
+
+    <section class="dsec">
+      <h3><span><span class="step">04</span> Teks slide carousel</span><span>maks ±35 kata/slide</span></h3>
+      <div class="slides" id="dSlides"></div>
+      <p class="hint">Bagian dalam [kurung siku] adalah petunjuk. Ganti dengan isi sebenarnya.</p>
+    </section>
+
+    <section class="dsec">
+      <h3><span><span class="step">05</span> Caption</span><span class="cnt" id="dCapCnt"></span></h3>
+      <textarea id="dCaption" aria-label="Caption"></textarea>
+      <div class="preview"><span class="lbl">Yang terlihat sebelum "…more"</span><span id="dPrev"></span></div>
+    </section>
+
+    <section class="dsec">
+      <h3><span><span class="step">06</span> Hashtag</span><span>klik untuk pasang/lepas</span></h3>
+      <div class="tags" id="dTags"></div>
+    </section>
+
+    <section class="dsec check">
+      <h3><span><span class="step">07</span> Cek sebelum posting</span></h3>
+      <label><input type="checkbox"> Fakta sudah dicek di artikel asli (dan idealnya 1 sumber lain)</label>
+      <label><input type="checkbox"> Semua [petunjuk] sudah diganti, tidak ada yang tertinggal</label>
+      <label><input type="checkbox"> Foto: pakai foto resmi/press kit + kredit, atau desain sendiri</label>
+      <label><input type="checkbox"> Sumber tercantum di caption</label>
+    </section>
+  </div>
+  <div class="dfoot">
+    <button type="button" class="primary" id="dAI" title="Salin perintah lengkap, tempel di Claude/ChatGPT">✨ Salin prompt AI</button>
+    <button type="button" id="dCopySlides">Salin teks slide</button>
+    <button type="button" id="dCopyCap">Salin caption</button>
+    <button type="button" id="dOpen">Buka artikel ↗</button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="application/json" id="radar-data">__RADAR_DATA__</script>
+<script>
+let DATA;
+try { DATA = JSON.parse(document.getElementById("radar-data").textContent); }
+catch (e) {
+  document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif"><h1 style="font-size:22px">Ini file cetakan, bukan radar-nya</h1><p>Buka <b>radar.html</b>, atau klik dua kali <b>Update Radar.command</b> untuk mengambil berita terbaru.</p></div>';
+  throw e;
+}
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let saved = store.get("radar-saved", {});
+let drafts = store.get("radar-drafts", {});
+let sapa = store.get("radar-sapa", "kalian");
+const state = { cat: store.get("radar-cat", "Semua"), q: "", range: 0, src: "" };
+
+// tema
+(function(){
+  const t = store.get("radar-theme", null);
+  if (t) document.documentElement.dataset.theme = t;
+  $("#themeBtn").onclick = () => {
+    const cur = document.documentElement.dataset.theme ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next; store.set("radar-theme", next);
+  };
+})();
+
+function ago(iso){
+  if (!iso) return "";
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 60) return Math.max(m,1) + " mnt lalu";
+  const h = Math.round(m / 60);
+  if (h < 24) return h + " jam lalu";
+  return Math.round(h / 24) + " hari lalu";
+}
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 1600); }
+
+const gen = new Date(DATA.generated);
+$("#updated").textContent = "Diperbarui " + gen.toLocaleString("id-ID", {dateStyle:"medium", timeStyle:"short"});
+$("#counts").textContent = DATA.items.length + " berita · " + DATA.ok.length + " sumber aktif";
+
+// filter kategori
+function catCounts(){
+  const c = {}; DATA.items.forEach(i => c[i.category] = (c[i.category]||0) + 1); return c;
+}
+function renderCats(){
+  const c = catCounts();
+  const list = ["Semua", ...DATA.categories.filter(k => c[k]), "⭐ Disimpan"];
+  if (!list.includes(state.cat)) state.cat = "Semua";
+  $("#cats").innerHTML = list.map(k => {
+    const n = k === "Semua" ? DATA.items.length : k === "⭐ Disimpan" ? Object.keys(saved).length : c[k];
+    return `<button class="chip" data-cat="${esc(k)}" aria-pressed="${k===state.cat}">${esc(k)}<span class="n">${n}</span></button>`;
+  }).join("");
+}
+$("#cats").onclick = e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  state.cat = b.dataset.cat; store.set("radar-cat", state.cat); renderCats(); render();
+};
+
+// sumber
+[...new Set(DATA.items.map(i => i.source))].sort().forEach(s => {
+  const o = document.createElement("option"); o.value = s; o.textContent = s; $("#src").appendChild(o);
+});
+$("#src").onchange = e => { state.src = e.target.value; render(); };
+$("#range").onchange = e => { state.range = +e.target.value; render(); };
+$("#q").oninput = e => { state.q = e.target.value.trim(); renderTrend(); render(); };
+
+// lagi rame
+function renderTrend(){
+  if (!DATA.trending.length){ $("#trendBox").hidden = true; return; }
+  $("#trend").innerHTML = DATA.trending.map(t =>
+    `<button class="tchip" data-t="${esc(t.term)}" aria-pressed="${state.q.toLowerCase()===t.term.toLowerCase()}">${esc(t.term)}<b>${t.sources} sumber</b></button>`
+  ).join("");
+}
+$("#trend").onclick = e => {
+  const b = e.target.closest("[data-t]"); if (!b) return;
+  const t = b.dataset.t;
+  state.q = state.q.toLowerCase() === t.toLowerCase() ? "" : t;
+  $("#q").value = state.q;
+  if (state.cat === "⭐ Disimpan") { state.cat = "Semua"; renderCats(); }
+  renderTrend(); render();
+};
+
+function currentList(){
+  let list = state.cat === "⭐ Disimpan" ? Object.values(saved)
+           : DATA.items.filter(i => state.cat === "Semua" || i.category === state.cat);
+  if (state.src) list = list.filter(i => i.source === state.src);
+  if (state.range) list = list.filter(i => i.date && (Date.now() - new Date(i.date)) < state.range * 3600e3);
+  if (state.q){
+    const q = state.q.toLowerCase();
+    list = list.filter(i => (i.title + " " + i.summary + " " + i.source).toLowerCase().includes(q));
+  }
+  return list;
+}
+
+function render(){
+  const list = currentList();
+  $("#status").textContent = list.length + " berita ditampilkan";
+  if (!list.length){
+    $("#grid").innerHTML = `<div class="empty">${state.cat === "⭐ Disimpan" ? "Belum ada yang disimpan. Tekan ☆ Simpan di berita yang mau dijadikan postingan." : "Tidak ada berita yang cocok dengan filter ini."}</div>`;
+    return;
+  }
+  $("#grid").innerHTML = list.slice(0, 400).map((i, idx) => {
+    const on = !!saved[i.link];
+    const img = i.image ? `<a class="img" href="${esc(i.link)}" target="_blank" rel="noopener" style="background-image:url('${esc(i.image).replace(/'/g,"%27")}')" aria-hidden="true" tabindex="-1"></a>` : "";
+    return `<article class="card">
+      ${img}
+      <div class="body">
+        <div class="src"><span>${esc(i.source)}</span><span class="cat">${esc(i.category)}</span><span>${ago(i.date)}</span></div>
+        <h3><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>
+        ${i.summary ? `<p>${esc(i.summary)}</p>` : ""}
+        <div class="act">
+          <button data-save="${esc(i.link)}" class="${on?"on":""}">${on?"★ Disimpan":"☆ Simpan"}</button>
+          <button data-ig="${esc(i.link)}" class="ig${drafts[i.link]?" has":""}">${drafts[i.link]?"✍️ Lanjut draft":"✍️ Draft IG"}</button>
+          <button data-copy="${esc(i.link)}">Salin brief</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function findItem(link){ return saved[link] || DATA.items.find(i => i.link === link); }
+$("#grid").onclick = async e => {
+  const s = e.target.closest("[data-save]");
+  if (s){
+    const link = s.dataset.save;
+    if (saved[link]) delete saved[link]; else saved[link] = findItem(link);
+    store.set("radar-saved", saved); renderCats(); render();
+    return;
+  }
+  const g = e.target.closest("[data-ig]");
+  if (g){ openDraft(g.dataset.ig); return; }
+  const c = e.target.closest("[data-copy]");
+  if (c){
+    const i = findItem(c.dataset.copy);
+    const brief = `${i.title}\nSumber: ${i.source} (${i.category})\n${i.link}\n\nRingkasan: ${i.summary || "-"}\n\nAngle KabarIndiSini: `;
+    copy(brief, "Brief disalin");
+  }
+};
+
+// footer
+$("#foot").innerHTML = `Sumber aktif: ${DATA.ok.map(o => esc(o.name)).join(", ")}.` +
+  (DATA.failed.length ? `<details><summary>${DATA.failed.length} sumber gagal diambil kali ini</summary>${DATA.failed.map(f => `<div>✗ ${esc(f.name)}: ${esc(f.error)}</div>`).join("")}</details>` : "") +
+  `<div style="margin-top:6px">Tambah/hapus sumber di sources.json, lalu jalankan ulang: python3 radar.py</div>`;
+
+renderCats(); renderTrend(); render();
+
+// ================= DRAFT IG =================
+const JENIS = {
+  berita:  { label: "📰 Berita", tags: ["#beritamusik", "#update"] },
+  rilis:   { label: "💿 Rilis baru", tags: ["#newmusic", "#rilisbaru"] },
+  event:   { label: "🎟️ Tour / Event", tags: ["#gigs", "#konser"] },
+  drop:    { label: "👟 Drop / Kolab", tags: ["#drop", "#collab"] },
+  duka:    { label: "🕯️ Kabar duka", tags: ["#rip", "#inmemoriam"] },
+  explain: { label: "💡 Explainer / Fakta", tags: ["#faktamusik", "#explainer"] },
+};
+const SAPA = { kalian: { you: "kalian", yourQ: "kalian" }, lo: { you: "lo", yourQ: "lo" }, kamu: { you: "kamu", yourQ: "kamu" } };
+const CAT_TAGS = {
+  "Musik": ["#musik", "#musikindependen", "#musicnews"],
+  "Fashion & Streetwear": ["#streetwear", "#fashionnews", "#sneakers"],
+  "Seni & Desain": ["#seni", "#artnews", "#desain"],
+  "Skate & Street": ["#skateboarding", "#skatelife", "#streetculture"],
+  "Anime, Game & Pop": ["#anime", "#gaming", "#popculture"],
+  "Internet Culture": ["#internetculture", "#viral", "#trending"],
+  "Lokal": ["#musikindonesia", "#skenalokal", "#kolektiflokal"],
+};
+
+function guessJenis(i){
+  const t = (i.title + " " + i.summary).toLowerCase();
+  if (/\b(dies|died|dead at|passed away|r\.?i\.?p\b|obituary|in memoriam|has died|meninggal|tutup usia|berpulang)/.test(t)) return "duka";
+  if (/\b(tour|festival|lineup|line-up|concert|gig|live show|play .* show|residency|dates|konser|manggung)\b/.test(t)) return "event";
+  if (i.category === "Fashion & Streetwear" && /\b(collab|collection|drop|capsule|sneaker|release|launch|x )\b/.test(t)) return "drop";
+  if (/\b(new album|new song|new single|shares|announces .*album|ep\b|lp\b|video for|music video|debut|premiere|stream|rilis|album baru|single baru)/.test(t)) return "rilis";
+  if (/\b(what is|explained|history of|guide|the story of|essential|ranking|best of)\b/.test(t)) return "explain";
+  return "berita";
+}
+
+let COMMON = null;
+function commonWords(){
+  if (COMMON) return COMMON;
+  COMMON = new Set();
+  DATA.items.forEach(x => (x.title + " " + x.summary).replace(/[^\p{L}\p{N}'’\s-]/gu, " ").split(/\s+/).forEach(w => { if (/^\p{Ll}/u.test(w)) COMMON.add(w.toLowerCase().replace(/['’]s$/, "")); }));
+  ["watch","listen","hear","read","stream","see","new","gallery","review","interview","exclusive","premiere","is","are","why","how","what","who","when","does","did","will","can","here","this","that","the","a","an","official","officially","first","latest",
+   "ep","lp","mv","dj","tv","cd","ost",
+   "rilis","gandeng","menggandeng","kenang","kolaborasi","lanjutkan","hadirkan","luncurkan","merangkai","hadir","kini","tampil","perdana","umumkan","terbaru","singel","single","album","cinta","dan","di","dalam","bersama","dengan","ulang","baru","berjudul","lewat","tentang","untuk","pada","akan","resmi","siap","bawa","bawakan","sajikan","persembahkan","ajak","gelar","konser","tur","video","musik","lagu","karya","debut","rayakan","ungkap","jadi","menjadi","hingga","setelah","lagi","segera","pertama","terakhir","fenomena","perubahan","kembali","tawarkan","suguhkan","rekam","garap","lepas","perkenalkan","buka","tutup","meriahkan","panggung"].forEach(w => COMMON.add(w));
+  return COMMON;
+}
+function guessSubject(i){
+  const tl = i.title.toLowerCase();
+  const hits = DATA.trending.map(t => t.term).filter(t => t.includes(" ") && tl.includes(t.toLowerCase())).sort((a,b) => b.length - a.length);
+  if (hits.length) return hits[0];
+  const C = commonWords(), JOIN = ["&","x","of","the","and","de","la","van","von"];
+  const runs = []; let run = [];
+  const flush = () => { while (run.length && JOIN.includes(run[run.length-1].toLowerCase())) run.pop(); if (run.length) runs.push(run.join(" ")); run = []; };
+  i.title.split(/\s+/).forEach(raw => {
+    const poss = /['’]s\W*$/.test(raw);
+    const endPunct = /[,:;!?–—|]["'’”)]*$/.test(raw) || poss;
+    const w = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/, "");
+    const lw = w.toLowerCase();
+    if (!w) { flush(); return; }
+    if (/^\p{Lu}/u.test(w) && !C.has(lw)) run.push(w);
+    else if (run.length && (/^\d/.test(w) || JOIN.includes(lw))) run.push(w);
+    else flush();
+    if (endPunct) flush();
+  });
+  flush();
+  return runs[0] || i.title.split(/\s+/).slice(0, 4).join(" ");
+}
+
+function hookList(j, S, y){
+  const H = {
+    berita: [
+      `Kabar baru dari ${S}, dan ini lumayan penting. 👀`,
+      `Ternyata ${S} lagi jadi omongan di mana-mana. Ini alasannya.`,
+      `Yang ngikutin ${S}, berita ini wajib ${y} tahu.`,
+      `Jarang-jarang ${S} bikin kabar kayak gini.`,
+      `Oke, kita perlu ngomongin ${S} sebentar.`,
+      `${S} baru aja bikin scene heboh. Begini ceritanya 👇`,
+    ],
+    rilis: [
+      `Akhirnya! ${S} balik dengan karya baru. 🔥`,
+      `Playlist ${y} wajib update hari ini: ${S} baru rilis.`,
+      `${S} ngelepas sesuatu yang baru, dan rasanya beda dari biasanya.`,
+      `Siapa yang udah nungguin ${S}? Penantian ${y} selesai.`,
+      `Rilisan baru ${S} udah keluar. Ini yang perlu ${y} tahu.`,
+    ],
+    event: [
+      `Bayangin nonton ${S} dari jarak sedekat ini. 🤯`,
+      `${S} manggung, dan ini bukan show biasa.`,
+      `Kalau ${y} ada di sana, ${y} bakal nyesel nggak dateng.`,
+      `Siapin tabungan: kabar soal show ${S} baru keluar.`,
+      `Momen langka: ${S} tampil di tempat yang nggak disangka.`,
+    ],
+    drop: [
+      `Siap-siap war: ${S} punya drop baru. 👟`,
+      `Kolab ${S} ini bakal jadi incaran. Ini detailnya.`,
+      `${S} ngeluarin sesuatu yang bikin feed fashion rame.`,
+      `Yang ngoleksi ${S}, tandai tanggalnya sekarang.`,
+      `Desainnya bikin salfok: drop terbaru ${S}.`,
+    ],
+    duka: [
+      `Kabar duka datang dari ${S}. 🕯️`,
+      `Selamat jalan, ${S}. Terima kasih untuk semua karyanya.`,
+      `Hari ini scene kehilangan salah satu namanya: ${S}.`,
+      `${S} telah berpulang. Mari kita kenang jejaknya.`,
+    ],
+    explain: [
+      `Pernah denger soal ${S} tapi masih bingung? Kita jelasin singkat.`,
+      `Jarang yang tahu cerita di balik ${S}.`,
+      `${S} dalam 5 slide: dari awal sampai sekarang.`,
+      `Kenapa semua orang ngomongin ${S}? Ini konteksnya.`,
+      `3 hal soal ${S} yang mungkin ${y} belum tahu.`,
+    ],
+  };
+  return H[j];
+}
+
+function slideTpl(j, S, y, i){
+  const T = {
+    berita: [
+      ["Cover", "judul ≤10 kata, fakta paling kuat", `${S.toUpperCase()} [INTI KABARNYA DALAM ≤10 KATA]`],
+      ["Apa yang terjadi", "siapa, apa, kapan, di mana", `[Ceritakan inti beritanya dalam 2–3 kalimat pendek. Siapa, ngapain, kapan, di mana.]`],
+      ["Konteks", "kenapa ini penting", `Kenapa ini menarik? [Hubungkan dengan sejarah/karier ${S} atau tren scene saat ini.]`],
+      ["Detail / kutipan", "angka, kutipan, fakta unik", `[Satu kutipan, angka, atau detail unik dari artikel. Sebut siapa yang bilang.]`],
+      ["Penutup", "pertanyaan ke pembaca", `Menurut ${y}, [pertanyaan yang memancing opini soal ${S}]? Tulis di kolom komentar 👇`],
+    ],
+    rilis: [
+      ["Cover", "nama + judul rilisan", `${S.toUpperCase()} RILIS [JUDUL KARYA]`],
+      ["Rilisannya", "judul, format, tanggal, label", `${S} merilis [single/album/EP] berjudul "[judul]" pada [tanggal], lewat [label].`],
+      ["Rasanya kayak apa", "deskripsi suara/visual", `Soundnya [deskripsikan dalam 1–2 kalimat: mirip apa, beda di mana dari karya sebelumnya].`],
+      ["Fakta di balik layar", "produser, kolaborator, cerita", `[Siapa yang terlibat / cerita proses pembuatan / makna lirik.]`],
+      ["Penutup", "ajak dengar + pendapat", `Udah dengerin? Kasih nilai 1–10 menurut ${y} 👇 Link ada di [platform].`],
+    ],
+    event: [
+      ["Cover", "siapa + momen/tempat", `${S.toUpperCase()} [MANGGUNG DI / UMUMKAN TUR] [TEMPAT]`],
+      ["Detailnya", "tanggal, venue, kota, line-up", `📍 [Venue, kota]\n🗓️ [Tanggal]\n🎤 [Line-up / siapa saja yang tampil]`],
+      ["Kenapa spesial", "kelangkaan/momen", `Ini bukan show biasa karena [alasan: venue kecil, reuni, kolaborasi langka, setlist khusus].`],
+      ["Momen paling rame", "lagu, kejadian, reaksi", `Momen paling dibahas: [lagu/kejadian/reaksi penonton].`],
+      ["Penutup", "ajak berimajinasi/berencana", `Kalau ${S} main di kota ${y}, ${y} bakal dateng? 👇`],
+    ],
+    drop: [
+      ["Cover", "brand + nama koleksi", `${S.toUpperCase()} × [PARTNER/NAMA KOLEKSI]`],
+      ["Detail rilis", "tanggal, harga, tempat beli", `🗓️ Rilis: [tanggal]\n💸 Harga: [harga, kalau ada]\n🛒 Tersedia di: [toko/app]`],
+      ["Desainnya", "warna, material, detail", `Yang bikin beda: [warna, material, detail desain yang mencolok].`],
+      ["Cerita di baliknya", "inspirasi kolab", `Inspirasinya datang dari [cerita/arsip/kultur yang direferensikan].`],
+      ["Penutup", "cop or drop", `Cop or drop? 🔥 atau 🗑️ Jawab di komentar.`],
+    ],
+    duka: [
+      ["Cover", "nama + tahun lahir–wafat", `SELAMAT JALAN, ${S.toUpperCase()}\n([tahun lahir]–[tahun])`],
+      ["Kabarnya", "fakta wafat, sumber resmi", `${S} meninggal dunia pada [tanggal] di usia [usia]. Kabar ini dikonfirmasi oleh [keluarga/label/band].`],
+      ["Jejaknya", "kontribusi utama", `${S} dikenal lewat [band/karya penting], yang [pengaruhnya pada scene/genre].`],
+      ["Warisannya", "karya untuk dikenang", `Karya yang wajib didengar untuk mengenangnya: [2–3 judul].`],
+      ["Penutup", "ajak mengenang, bukan memancing debat", `Apa karya ${S} yang paling berkesan buat ${y}? 🕯️`],
+    ],
+    explain: [
+      ["Cover", "pertanyaan atau janji", `APA ITU ${S.toUpperCase()}? [ATAU: KENAPA ${S.toUpperCase()} PENTING?]`],
+      ["Asal-usul", "dari mana asalnya", `[Asal-usul singkat: tahun, tempat, siapa pelopornya.]`],
+      ["Ciri khas", "yang bikin beda", `Ciri khasnya: [2–3 poin singkat].`],
+      ["Kenapa sekarang", "hubungan dengan berita terbaru", `Kenapa dibahas sekarang? Karena [hubungkan dengan berita ini].`],
+      ["Penutup", "ajak simpan/share", `Save biar nggak lupa, dan share ke teman yang perlu tahu 📌`],
+    ],
+  };
+  return T[j];
+}
+
+function ctaFor(j, S, y){
+  return {
+    berita: `Menurut ${y} gimana? Tulis di komentar 👇`,
+    rilis: `Udah dengerin? Kasih nilai 1–10 menurut ${y} 👇`,
+    event: `Tag teman yang bakal nangis kalau ada di sana 😭`,
+    drop: `Cop or drop? Jawab di komentar 👇`,
+    duka: `Bagikan karya ${S} yang paling berkesan buat ${y}. 🕯️`,
+    explain: `Save biar nggak lupa, share ke teman yang perlu tahu 📌`,
+  }[j];
+}
+
+function slug(s){ return "#" + s.toLowerCase().normalize("NFD").replace(/[^\w]/g, ""); }
+
+let D = null; // draft aktif
+
+function related(i, S){
+  if (!S) return [];
+  const s = S.toLowerCase();
+  return DATA.items.filter(x => x.link !== i.link && (x.title + " " + x.summary).toLowerCase().includes(s)).slice(0, 6);
+}
+
+function buildCaption(d, i){
+  const y = SAPA[d.sapa].you;
+  const hook = d.hook || hookList(d.jenis, d.subject, y)[0];
+  return `${hook}
+
+[INTI: ceritakan apa yang terjadi dalam 1–2 kalimat — siapa, apa, kapan, di mana.]
+
+[KONTEKS: kenapa ini menarik buat scene / sudut pandang KabarIndiSini.]
+
+${ctaFor(d.jenis, d.subject, y)}
+
+📰 Sumber: ${[i.source, ...d.extraSources].join(", ")}`;
+}
+
+function defaultTags(d, i){
+  return ["#kabarindisini", ...(CAT_TAGS[i.category] || []), ...JENIS[d.jenis].tags, slug(d.subject)];
+}
+
+function newDraft(i){
+  const subject = guessSubject(i);
+  const d = { jenis: guessJenis(i), sapa, subject, hook: "", extraSources: [], slides: [], caption: "", tags: [] };
+  d.extraSources = [...new Set(related(i, subject).map(r => r.source))].filter(s => s !== i.source).slice(0, 2);
+  d.slides = slideTpl(d.jenis, d.subject, SAPA[d.sapa].you, i).map(s => s[2]);
+  d.caption = buildCaption(d, i);
+  d.tags = defaultTags(d, i);
+  return d;
+}
+
+let curItem = null;
+function openDraft(link){
+  curItem = findItem(link);
+  if (!curItem) return;
+  D = drafts[link] ? drafts[link] : newDraft(curItem);
+  renderDraft();
+  $("#drawer").classList.add("open"); $("#dOverlay").classList.add("open");
+  $("#drawer").setAttribute("aria-hidden", "false");
+  $(".dbody").scrollTop = 0;
+  $("#dClose").focus();
+}
+function closeDraft(){
+  $("#drawer").classList.remove("open"); $("#dOverlay").classList.remove("open");
+  $("#drawer").setAttribute("aria-hidden", "true");
+  render();
+}
+function saveDraft(){
+  if (!curItem || !D) return;
+  drafts[curItem.link] = D; store.set("radar-drafts", drafts);
+}
+
+// regenerasi bagian yang bergantung jenis/subjek/sapaan. Teks yang sudah diedit user tetap dijaga kecuali reset.
+function regen(keepEdits){
+  const i = curItem, y = SAPA[D.sapa].you;
+  const tpl = slideTpl(D.jenis, D.subject, y, i);
+  D.slides = tpl.map((s, k) => (keepEdits && D.slides[k] && !D.slides[k].includes("[")) ? D.slides[k] : s[2]);
+  D.hook = "";
+  D.caption = buildCaption(D, i);
+  D.tags = defaultTags(D, i);
+}
+
+function wc(s){ return (s.trim().match(/\S+/g) || []).length; }
+
+function renderDraft(){
+  const i = curItem, y = SAPA[D.sapa].you;
+  const rel = related(i, D.subject);
+  $("#dBahan").innerHTML = `
+    <p class="t">${esc(i.title)}</p>
+    ${i.summary ? `<p class="s">${esc(i.summary)}</p>` : ""}
+    <a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.source)} · ${ago(i.date)} ↗</a>
+    ${rel.length ? `<ul class="related"><li style="color:var(--muted);font-size:12px">Sumber lain yang membahas "${esc(D.subject)}" (bagus untuk cek silang & tambahan fakta):</li>${rel.map(r => `<li><b>${esc(r.source)}</b><a href="${esc(r.link)}" target="_blank" rel="noopener" style="font:inherit;color:inherit">${esc(r.title)}</a></li>`).join("")}</ul>` : ""}`;
+
+  $("#dJenis").innerHTML = Object.entries(JENIS).map(([k, v]) => `<button type="button" data-j="${k}" aria-pressed="${k===D.jenis}">${v.label}</button>`).join("");
+  $("#dSapa").innerHTML = Object.keys(SAPA).map(k => `<button type="button" data-s="${k}" aria-pressed="${k===D.sapa}">${k}</button>`).join("");
+  $("#dSubject").value = D.subject;
+
+  const hooks = hookList(D.jenis, D.subject, y);
+  $("#dHooks").innerHTML = hooks.map(h => `<button type="button" data-h="${esc(h)}" aria-pressed="${D.caption.startsWith(h)}">${esc(h)}</button>`).join("");
+
+  const tpl = slideTpl(D.jenis, D.subject, y, i);
+  $("#dSlides").innerHTML = tpl.map((s, k) => `
+    <div class="slide">
+      <label for="sl${k}"><span>Slide ${k+1} · ${esc(s[0])} <span class="tip">— ${esc(s[1])}</span></span><span class="cnt" id="slc${k}"></span></label>
+      <textarea id="sl${k}" data-sl="${k}" rows="${k===0?2:3}">${esc(D.slides[k] || "")}</textarea>
+    </div>`).join("");
+  D.slides.forEach((_, k) => countSlide(k));
+
+  $("#dCaption").value = D.caption;
+  countCaption();
+  renderTags();
+}
+
+function countSlide(k){
+  const n = wc(D.slides[k] || ""), lim = k === 0 ? 12 : 35, el = $("#slc" + k);
+  if (el){ el.textContent = n + "/" + lim + " kata"; el.classList.toggle("warn", n > lim); }
+}
+function countCaption(){
+  const c = D.caption, el = $("#dCapCnt");
+  el.textContent = c.length + "/2200 karakter";
+  el.classList.toggle("warn", c.length > 2200);
+  const first = c.split("\n").join(" ");
+  $("#dPrev").innerHTML = esc(first.slice(0, 125)) + (first.length > 125 ? '<span class="more">… more</span>' : "");
+}
+function renderTags(){
+  const i = curItem;
+  const pool = [...new Set([...defaultTags(D, i), ...D.tags, "#subculture", "#skena", "#beritahariini", "#infomusik", "#underground"])];
+  $("#dTags").innerHTML = pool.map(t => `<button type="button" data-tag="${esc(t)}" class="${D.tags.includes(t)?"on":""}">${esc(t)}</button>`).join("") +
+    `<span class="hint" style="margin:0 0 0 4px;align-self:center">${D.tags.length} dipilih (ideal 5–12)</span>`;
+}
+
+// ---- event handler panel ----
+$("#dJenis").onclick = e => { const b = e.target.closest("[data-j]"); if (!b) return; D.jenis = b.dataset.j; regen(true); saveDraft(); renderDraft(); };
+$("#dSapa").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; D.sapa = sapa = b.dataset.s; store.set("radar-sapa", sapa); regen(true); saveDraft(); renderDraft(); };
+let subjT;
+$("#dSubject").oninput = e => { clearTimeout(subjT); subjT = setTimeout(() => { D.subject = e.target.value.trim() || guessSubject(curItem); regen(true); saveDraft(); renderDraft(); $("#dSubject").focus(); const v=$("#dSubject"); v.setSelectionRange(v.value.length, v.value.length); }, 500); };
+$("#dHooks").onclick = e => {
+  const b = e.target.closest("[data-h]"); if (!b) return;
+  const lines = D.caption.split("\n");
+  lines[0] = b.dataset.h; D.hook = b.dataset.h; D.caption = lines.join("\n");
+  $("#dCaption").value = D.caption; countCaption(); saveDraft();
+  [...$("#dHooks").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+};
+$("#dSlides").oninput = e => { const t = e.target.closest("[data-sl]"); if (!t) return; D.slides[+t.dataset.sl] = t.value; countSlide(+t.dataset.sl); saveDraft(); };
+$("#dCaption").oninput = e => { D.caption = e.target.value; countCaption(); saveDraft(); };
+$("#dTags").onclick = e => { const b = e.target.closest("[data-tag]"); if (!b) return; const t = b.dataset.tag; D.tags = D.tags.includes(t) ? D.tags.filter(x => x !== t) : [...D.tags, t]; saveDraft(); renderTags(); };
+$("#dClose").onclick = closeDraft; $("#dOverlay").onclick = closeDraft;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#drawer").classList.contains("open")) closeDraft(); });
+$("#dReset").onclick = () => { if (!confirm("Kembalikan draft ini ke template awal? Teks yang sudah kamu tulis akan hilang.")) return; D = newDraft(curItem); delete drafts[curItem.link]; saveDraft(); renderDraft(); toast("Draft direset"); };
+$("#dOpen").onclick = () => window.open(curItem.link, "_blank", "noopener");
+
+async function copy(text, msg){
+  try { await navigator.clipboard.writeText(text); toast(msg); return; } catch(err){}
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch(err){}
+  ta.remove();
+  if (ok) toast(msg); else prompt("Salin manual:", text);
+}
+const fullCaption = () => D.caption.trim() + "\n\n" + D.tags.join(" ");
+$("#dCopyCap").onclick = () => copy(fullCaption(), "Caption + hashtag disalin");
+$("#dCopySlides").onclick = () => copy(D.slides.map((s, k) => `SLIDE ${k+1}\n${s.trim()}`).join("\n\n"), "Teks slide disalin, siap tempel ke Canva/Figma");
+
+$("#dAI").onclick = () => {
+  const i = curItem, y = SAPA[D.sapa].you, rel = related(i, D.subject);
+  const p = `Kamu adalah copywriter untuk KabarIndiSini, media subkultur di Instagram (musik independen, punk/hardcore, streetwear, skate, seni, anime, internet culture). Gaya bahasa: santai, cerdas, seperti teman nongkrong yang paham scene. Kalimat pendek. Bahasa Indonesia sehari-hari, sapa pembaca dengan "${y}". Istilah scene (moshpit, drop, collab, shoegaze, dll.) tidak perlu diterjemahkan.
+
+TUGAS: Buat konten carousel Instagram jenis "${JENIS[D.jenis].label.replace(/^\S+\s/, "")}" tentang ${D.subject}.
+
+BAHAN UTAMA
+Judul: ${i.title}
+Sumber: ${i.source}
+Link: ${i.link}
+Ringkasan: ${i.summary || "-"}
+${rel.length ? "\nBERITA TERKAIT (untuk konteks & cek silang)\n" + rel.map(r => `- ${r.title} (${r.source}) ${r.link}`).join("\n") + "\n" : ""}
+ATURAN
+- Pakai HANYA fakta dari bahan di atas (boleh buka link-nya). Jangan mengarang tanggal, angka, kutipan, atau nama. Kalau ada info yang belum pasti, tulis [CEK: ...].
+- ${D.jenis === "duka" ? "Ini kabar duka: nada hormat dan hangat, tanpa emoji heboh, tanpa clickbait." : "Boleh bikin penasaran, tapi jangan clickbait yang menyesatkan."}
+
+FORMAT JAWABAN
+1. 3 pilihan HOOK (kalimat pertama caption, maks 15 kata, harus bikin berhenti scroll)
+2. TEKS 5 SLIDE:
+${slideTpl(D.jenis, D.subject, y, i).map((s, k) => `   Slide ${k+1} — ${s[0]} (${s[1]}), ${k===0 ? "maks 10 kata, huruf kapital" : "maks 35 kata"}`).join("\n")}
+3. CAPTION dengan struktur: Hook → Inti (apa/siapa/kapan/di mana) → Konteks/angle KabarIndiSini → Ajakan berkomentar → "📰 Sumber: ..." (maks 1.000 karakter)
+4. 8–12 HASHTAG campuran populer dan niche, wajib ada #kabarindisini
+
+Sebagai referensi gaya, ini draft kasar saya (boleh dirombak total):
+---
+${D.slides.map((s, k) => `Slide ${k+1}: ${s}`).join("\n")}
+---`;
+  copy(p, "Prompt disalin — tempel di Claude atau ChatGPT");
+};
+</script>
+</body>
+</html>

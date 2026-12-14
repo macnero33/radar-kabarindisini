@@ -1,0 +1,185 @@
+{
+  "_catatan": "Tambah/hapus sumber di sini. Kategori bebas, nanti otomatis jadi tombol filter. Feed RSS/Atom apa saja bisa dipakai.",
+  "sources": [
+    {
+      "name": "Pitchfork",
+      "category": "Musik",
+      "url": "https://pitchfork.com/feed/feed-news/rss"
+    },
+    {
+      "name": "Stereogum",
+      "category": "Musik",
+      "url": "https://www.stereogum.com/feed/"
+    },
+    {
+      "name": "BrooklynVegan",
+      "category": "Musik",
+      "url": "https://www.brooklynvegan.com/feed/"
+    },
+    {
+      "name": "Consequence",
+      "category": "Musik",
+      "url": "https://consequence.net/feed/"
+    },
+    {
+      "name": "NME",
+      "category": "Musik",
+      "url": "https://www.nme.com/feed"
+    },
+    {
+      "name": "The Quietus",
+      "category": "Musik",
+      "url": "https://thequietus.com/feed"
+    },
+    {
+      "name": "Bandcamp Daily",
+      "category": "Musik",
+      "url": "https://daily.bandcamp.com/feed"
+    },
+    {
+      "name": "Metal Injection",
+      "category": "Musik",
+      "url": "https://metalinjection.net/feed"
+    },
+    {
+      "name": "The FADER",
+      "category": "Musik",
+      "url": "https://www.thefader.com/feed.rss"
+    },
+    {
+      "name": "Mixmag",
+      "category": "Musik",
+      "url": "https://mixmag.net/rss.xml"
+    },
+    {
+      "name": "FACT",
+      "category": "Musik",
+      "url": "https://www.factmag.com/feed/"
+    },
+    {
+      "name": "The Wire",
+      "category": "Musik",
+      "url": "https://www.thewire.co.uk/rss"
+    },
+    {
+      "name": "HipHopDX",
+      "category": "Musik",
+      "url": "https://www.hiphopdx.com/rss/news.xml"
+    },
+    {
+      "name": "Louder (Metal/Rock)",
+      "category": "Musik",
+      "url": "https://www.loudersound.com/feeds.xml"
+    },
+    {
+      "name": "IDIOTEQ (Punk/Hardcore)",
+      "category": "Musik",
+      "url": "https://www.idioteq.com/feed/"
+    },
+    {
+      "name": "Hypebeast",
+      "category": "Fashion & Streetwear",
+      "url": "https://hypebeast.com/feed"
+    },
+    {
+      "name": "Highsnobiety",
+      "category": "Fashion & Streetwear",
+      "url": "https://www.highsnobiety.com/feed/"
+    },
+    {
+      "name": "Dazed",
+      "category": "Fashion & Streetwear",
+      "url": "https://www.dazeddigital.com/rss"
+    },
+    {
+      "name": "Sneaker News",
+      "category": "Fashion & Streetwear",
+      "url": "https://sneakernews.com/feed/"
+    },
+    {
+      "name": "AnOther",
+      "category": "Fashion & Streetwear",
+      "url": "https://www.anothermag.com/rss"
+    },
+    {
+      "name": "AnOther Man",
+      "category": "Fashion & Streetwear",
+      "url": "https://www.anothermanmag.com/rss"
+    },
+    {
+      "name": "Colossal",
+      "category": "Seni & Desain",
+      "url": "https://www.thisiscolossal.com/feed/"
+    },
+    {
+      "name": "Hyperallergic",
+      "category": "Seni & Desain",
+      "url": "https://hyperallergic.com/latest/rss/"
+    },
+    {
+      "name": "Creative Boom",
+      "category": "Seni & Desain",
+      "url": "https://www.creativeboom.com/feed/"
+    },
+    {
+      "name": "Jenkem",
+      "category": "Skate & Street",
+      "url": "https://www.jenkemmag.com/home/feed/"
+    },
+    {
+      "name": "Free Skate Mag",
+      "category": "Skate & Street",
+      "url": "https://www.freeskatemag.com/feed/"
+    },
+    {
+      "name": "Anime News Network",
+      "category": "Anime, Game & Pop",
+      "url": "https://www.animenewsnetwork.com/news/rss.xml"
+    },
+    {
+      "name": "Polygon",
+      "category": "Anime, Game & Pop",
+      "url": "https://www.polygon.com/rss/index.xml"
+    },
+    {
+      "name": "Siliconera",
+      "category": "Anime, Game & Pop",
+      "url": "https://www.siliconera.com/feed/"
+    },
+    {
+      "name": "Otaku USA",
+      "category": "Anime, Game & Pop",
+      "url": "https://www.otakuusamagazine.com/feed/"
+    },
+    {
+      "name": "Rock Paper Shotgun",
+      "category": "Anime, Game & Pop",
+      "url": "https://www.rockpapershotgun.com/feed"
+    },
+    {
+      "name": "Garbage Day",
+      "category": "Internet Culture",
+      "url": "https://www.garbageday.email/feed"
+    },
+    {
+      "name": "Daily Dot",
+      "category": "Internet Culture",
+      "url": "https://www.dailydot.com/feed/"
+    },
+    {
+      "name": "404 Media",
+      "category": "Internet Culture",
+      "url": "https://www.404media.co/rss/"
+    },
+    {
+      "name": "Whiteboard Journal",
+      "category": "Lokal",
+      "url": "https://www.whiteboardjournal.com/feed/"
+    },
+    {
+      "name": "Pophariini",
+      "category": "Lokal",
+      "url": "https://pophariini.com/feed/"
+    }
+  ]
+}
